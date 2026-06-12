@@ -63,7 +63,7 @@ export function DashboardSidebar() {
             JB
           </span>
           <div>
-            <p className="text-sm font-semibold leading-tight">Jabir Builds</p>
+            <p className="text-sm font-semibold leading-tight">QuickFlow Builds</p>
             <p className="text-xs text-muted-foreground">Admin dashboard</p>
           </div>
         </div>

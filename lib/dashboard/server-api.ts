@@ -9,7 +9,7 @@ import { ApiError } from '@/lib/api';
  * trailing "/api" off the base before joining to avoid "/api/api/..." paths.
  */
 function getServerOrigin() {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+  const apiUrl = process.env.NEXT_PUBLIC_BACKEND_URL + '/api';
   return apiUrl.replace(/\/$/, '').replace(/\/api$/, '');
 }
 

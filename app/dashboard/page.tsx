@@ -81,7 +81,7 @@ import {
 
 function StatCard({ title, value, icon: Icon, trend }: { title: string; value: string | number; icon: React.ElementType; trend?: string }) {
   return (
-    <Card>
+    <Card className="transition-all hover:shadow-md">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         <Icon className="h-4 w-4 text-muted-foreground" />
@@ -166,19 +166,28 @@ export default function DashboardPage() {
 
   if (statsLoading || blogsLoading || bookingsLoading || contactsLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <RefreshCw className="h-8 w-8 animate-spin" />
+      <div className="flex items-center justify-center h-[calc(100vh-8rem)]">
+        <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">Manage your content and submissions</p>
         </div>
+        <Button
+          variant="default"
+          size="sm"
+          onClick={() => window.location.href = '/dashboard/blogs/create'}
+          className="w-full sm:w-auto"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          New Blog
+        </Button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -207,7 +216,7 @@ export default function DashboardPage() {
       </div>
 
       <Tabs defaultValue="blogs" className="space-y-4">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-3 lg:w-auto">
           <TabsTrigger value="blogs">Blogs ({stats?.totalBlogs || 0})</TabsTrigger>
           <TabsTrigger value="bookings">Bookings ({stats?.totalBookings || 0})</TabsTrigger>
           <TabsTrigger value="contacts">Contacts ({stats?.totalContacts || 0})</TabsTrigger>
@@ -215,73 +224,66 @@ export default function DashboardPage() {
 
         <TabsContent value="blogs" className="space-y-4">
           <Card>
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <CardTitle>Blog Posts</CardTitle>
-                <CardDescription>Manage your blog posts</CardDescription>
-              </div>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={() => window.location.href = '/dashboard/blogs/create'}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                New Blog
-              </Button>
+            <CardHeader>
+              <CardTitle>Blog Posts</CardTitle>
+              <CardDescription>Manage your blog posts</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Author</TableHead>
-                    <TableHead>Created At</TableHead>
-                    <TableHead>Views</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {blogs && blogs.length > 0 ? (
-                    blogs.map((blog) => (
-                      <TableRow key={blog.id}>
-                        <TableCell className="font-medium">
-                          {truncateText(blog.title, 50)}
-                        </TableCell>
-                        <TableCell>{blog.authorName}</TableCell>
-                        <TableCell>{formatDate(blog.createdAt)}</TableCell>
-                        <TableCell>{blog.viewCount || 0}</TableCell>
-                        <TableCell>
-                          <div className="flex space-x-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => window.location.href = `/dashboard/blogs/${blog.id}/edit`}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => {
-                                setDeleteId(blog.id);
-                                setDeleteType('blog');
-                              }}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Title</TableHead>
+                      <TableHead>Author</TableHead>
+                      <TableHead>Created At</TableHead>
+                      <TableHead>Views</TableHead>
+                      <TableHead className="w-[100px]">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {blogs && blogs.length > 0 ? (
+                      blogs.map((blog) => (
+                        <TableRow key={blog.id}>
+                          <TableCell className="font-medium">
+                            {truncateText(blog.title, 50)}
+                          </TableCell>
+                          <TableCell>{blog.authorName}</TableCell>
+                          <TableCell>{formatDate(blog.createdAt)}</TableCell>
+                          <TableCell>{blog.viewCount || 0}</TableCell>
+                          <TableCell>
+                            <div className="flex space-x-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => window.location.href = `/dashboard/blogs/${blog.id}/edit`}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setDeleteId(blog.id);
+                                  setDeleteType('blog');
+                                }}
+                                className="text-destructive hover:text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center text-muted-foreground h-32">
+                          No blogs found. Create your first blog post!
                         </TableCell>
                       </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground">
-                        No blogs found. Create your first blog post!
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -293,67 +295,70 @@ export default function DashboardPage() {
               <CardDescription>Manage customer booking requests</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created At</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {bookings && bookings.length > 0 ? (
-                    bookings.map((booking) => (
-                      <TableRow key={booking.id}>
-                        <TableCell className="font-medium">{booking.name}</TableCell>
-                        <TableCell>{booking.email}</TableCell>
-                        <TableCell>{booking.number}</TableCell>
-                        <TableCell>
-                          <Badge className={getBookingStatusColor(booking.status || 'PENDING')}>
-                            {booking.status || 'PENDING'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{formatDate(booking.createdAt)}</TableCell>
-                        <TableCell>
-                          <div className="flex space-x-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setStatusDialog({
-                                open: true,
-                                id: booking.id,
-                                type: 'booking',
-                                currentStatus: booking.status || 'PENDING'
-                              })}
-                            >
-                              Update Status
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => {
-                                setDeleteId(booking.id);
-                                setDeleteType('booking');
-                              }}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Phone</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Created At</TableHead>
+                      <TableHead className="w-[130px]">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {bookings && bookings.length > 0 ? (
+                      bookings.map((booking) => (
+                        <TableRow key={booking.id}>
+                          <TableCell className="font-medium">{booking.name}</TableCell>
+                          <TableCell>{booking.email}</TableCell>
+                          <TableCell>{booking.number}</TableCell>
+                          <TableCell>
+                            <Badge className={getBookingStatusColor(booking.status || 'PENDING')}>
+                              {booking.status || 'PENDING'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>{formatDate(booking.createdAt)}</TableCell>
+                          <TableCell>
+                            <div className="flex space-x-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setStatusDialog({
+                                  open: true,
+                                  id: booking.id,
+                                  type: 'booking',
+                                  currentStatus: booking.status || 'PENDING'
+                                })}
+                              >
+                                Update
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setDeleteId(booking.id);
+                                  setDeleteType('booking');
+                                }}
+                                className="text-destructive hover:text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-center text-muted-foreground h-32">
+                          No bookings found.
                         </TableCell>
                       </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center text-muted-foreground">
-                        No bookings found.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -365,67 +370,72 @@ export default function DashboardPage() {
               <CardDescription>View and manage contact form submissions</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Message</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created At</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {contacts && contacts.length > 0 ? (
-                    contacts.map((contact) => (
-                      <TableRow key={contact.id}>
-                        <TableCell className="font-medium">{contact.name}</TableCell>
-                        <TableCell>{contact.email}</TableCell>
-                        <TableCell>{truncateText(contact.message, 50)}</TableCell>
-                        <TableCell>
-                          <Badge className={getContactStatusColor(contact.status)}>
-                            {contact.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{formatDate(contact.createdAt)}</TableCell>
-                        <TableCell>
-                          <div className="flex space-x-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setStatusDialog({
-                                open: true,
-                                id: contact.id,
-                                type: 'contact',
-                                currentStatus: contact.status
-                              })}
-                            >
-                              Update Status
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              onClick={() => {
-                                setDeleteId(contact.id);
-                                setDeleteType('contact');
-                              }}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Message</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Created At</TableHead>
+                      <TableHead className="w-[130px]">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {contacts && contacts.length > 0 ? (
+                      contacts.map((contact) => (
+                        <TableRow key={contact.id}>
+                          <TableCell className="font-medium">{contact.name}</TableCell>
+                          <TableCell>{contact.email}</TableCell>
+                          <TableCell className="max-w-md">
+                            {truncateText(contact.message, 50)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getContactStatusColor(contact.status)}>
+                              {contact.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>{formatDate(contact.createdAt)}</TableCell>
+                          <TableCell>
+                            <div className="flex space-x-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setStatusDialog({
+                                  open: true,
+                                  id: contact.id,
+                                  type: 'contact',
+                                  currentStatus: contact.status
+                                })}
+                              >
+                                Update
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setDeleteId(contact.id);
+                                  setDeleteType('contact');
+                                }}
+                                className="text-destructive hover:text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-center text-muted-foreground h-32">
+                          No contact submissions found.
                         </TableCell>
                       </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center text-muted-foreground">
-                        No contact submissions found.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

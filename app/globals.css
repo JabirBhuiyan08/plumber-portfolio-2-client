@@ -9,6 +9,42 @@
     @apply bg-gray-50;
   }
 }
+/* Make all input borders black by default */
+input, 
+textarea, 
+select {
+  border-color: #000000 !important;
+}
+
+/* For dark mode */
+.dark input,
+.dark textarea,
+.dark select {
+  border-color: #ffffff !important;
+}
+
+/* Keep focus styles */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #000000 !important;
+  outline: none;
+  ring: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: #ffffff !important;
+}
+
+/* Add this to your globals.css or equivalent */
+@media (min-width: 480px) {
+  .xs\:inline {
+    display: inline;
+  }
+}
+
 
 @theme inline {
   --color-background: var(--background);

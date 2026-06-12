@@ -59,8 +59,28 @@ import {
   User,
   Calendar,
   FileText,
-  ExternalLink
+  ExternalLink,
+  TrendingUp,
 } from 'lucide-react';
+
+function StatsCard({ title, value, icon: Icon, color = 'default' }: { 
+  title: string; 
+  value: string | number; 
+  icon: React.ElementType;
+  color?: 'default' | 'blue';
+}) {
+  return (
+    <Card className="transition-all hover:shadow-md">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <Icon className={`h-4 w-4 ${color === 'blue' ? 'text-blue-600' : 'text-muted-foreground'}`} />
+      </CardHeader>
+      <CardContent>
+        <div className="text-2xl font-bold">{value}</div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function BlogsManagementPage() {
   const router = useRouter();
@@ -112,8 +132,8 @@ export default function BlogsManagementPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <RefreshCw className="h-8 w-8 animate-spin" />
+      <div className="flex items-center justify-center h-[calc(100vh-8rem)]">
+        <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -121,50 +141,31 @@ export default function BlogsManagementPage() {
   const totalViews = blogs?.reduce((sum, blog) => sum + (blog.viewCount || 0), 0) || 0;
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Blog Management</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Blog Management</h1>
           <p className="text-muted-foreground">Create and manage your blog posts</p>
         </div>
-        <Button onClick={handleCreate}>
+        <Button onClick={handleCreate} className="w-full sm:w-auto">
           <Plus className="h-4 w-4 mr-2" />
           Create Blog
         </Button>
       </div>
 
+      {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Total Blogs</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{blogs?.length || 0}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Total Views</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">
-              {totalViews.toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Authors</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{authors.length}</div>
-          </CardContent>
-        </Card>
+        <StatsCard title="Total Blogs" value={blogs?.length || 0} icon={FileText} />
+        <StatsCard title="Total Views" value={totalViews.toLocaleString()} icon={TrendingUp} color="blue" />
+        <StatsCard title="Authors" value={authors.length} icon={User} />
       </div>
 
+      {/* Filters */}
       <Card>
         <CardHeader>
           <CardTitle>Filters</CardTitle>
+          <CardDescription>Search and filter blog posts</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-2">
@@ -178,10 +179,7 @@ export default function BlogsManagementPage() {
             </div>
             <div className="space-y-2">
               <Label>Author</Label>
-              <Select
-                value={filterAuthor}
-                onValueChange={(value) => setFilterAuthor(value)}
-              >
+              <Select value={filterAuthor} onValueChange={setFilterAuthor}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -199,178 +197,201 @@ export default function BlogsManagementPage() {
         </CardContent>
       </Card>
 
+      {/* Blog List */}
       <Card>
         <CardHeader>
-          <CardTitle>Blog Posts ({filteredBlogs?.length || 0})</CardTitle>
-          <CardDescription>View and manage all blog posts</CardDescription>
+          <CardTitle>Blog Posts</CardTitle>
+          <CardDescription>
+            {filteredBlogs?.length || 0} post{filteredBlogs?.length !== 1 ? 's' : ''} found
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Author</TableHead>
-                <TableHead>Views</TableHead>
-                <TableHead>Created At</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredBlogs && filteredBlogs.length > 0 ? (
-                filteredBlogs.map((blog) => (
-                  <TableRow key={blog.id}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center">
-                        <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
-                        {truncateText(blog.title, 50)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <User className="h-4 w-4 mr-2 text-muted-foreground" />
-                        {blog.authorName}
-                      </div>
-                    </TableCell>
-                    <TableCell>{blog.viewCount || 0}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
-                        {formatDate(blog.createdAt)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-2">
-                        <Button variant="outline" size="sm" onClick={() => handleView(blog)}>
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => handleEdit(blog.id)}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="destructive" size="sm" onClick={() => setDeleteId(blog.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Author</TableHead>
+                  <TableHead>Views</TableHead>
+                  <TableHead>Created At</TableHead>
+                  <TableHead className="w-[120px]">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredBlogs && filteredBlogs.length > 0 ? (
+                  filteredBlogs.map((blog) => (
+                    <TableRow key={blog.id}>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <span className="line-clamp-1">{truncateText(blog.title, 60)}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <span>{blog.authorName}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>{blog.viewCount || 0}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
+                          <span>{formatDate(blog.createdAt)}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button variant="ghost" size="sm" onClick={() => handleView(blog)}>
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => handleEdit(blog.id)}>
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => setDeleteId(blog.id)}
+                            className="text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground h-32">
+                      {searchTerm || filterAuthor !== 'ALL' 
+                        ? 'No blogs match your filters.' 
+                        : 'No blogs found. Create your first blog post!'}
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground">
-                    No blogs found. Create your first blog post!
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
+      {/* Delete Confirmation */}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Delete Blog Post?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete this blog post.
+              This action cannot be undone. This will permanently delete this blog post and all its content.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* View Dialog */}
       <Dialog open={viewDialog.open} onOpenChange={(open) => !open && setViewDialog({ open: false, blog: null })}>
-        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Blog Post Details</DialogTitle>
-            <DialogDescription>View complete blog post information</DialogDescription>
+            <DialogDescription>Complete information about this blog post</DialogDescription>
           </DialogHeader>
           {viewDialog.blog && (
             <div className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <Label className="text-muted-foreground">Title</Label>
-                  <p className="font-medium">{viewDialog.blog.title}</p>
+                  <p className="font-medium break-words">{viewDialog.blog.title}</p>
                 </div>
                 <div>
                   <Label className="text-muted-foreground">Author</Label>
                   <p className="font-medium">{viewDialog.blog.authorName}</p>
                 </div>
               </div>
+              
               <div>
                 <Label className="text-muted-foreground">Content</Label>
-                <div className="mt-1 p-3 bg-muted rounded-md max-h-60 overflow-y-auto">
+                <div className="mt-1 p-4 bg-muted rounded-md max-h-60 overflow-y-auto whitespace-pre-wrap">
                   {viewDialog.blog.content}
                 </div>
               </div>
+              
               {viewDialog.blog.image && (
                 <div>
                   <Label className="text-muted-foreground">Image</Label>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-1 flex items-start gap-3">
                     <img 
                       src={viewDialog.blog.image} 
-                      alt={viewDialog.blog.imageAlt} 
-                      className="h-32 w-32 object-cover rounded-md"
+                      alt={viewDialog.blog.imageAlt || 'Blog image'} 
+                      className="h-24 w-24 object-cover rounded-md border"
                     />
-                    <div>
-                      <p className="text-sm">Alt: {viewDialog.blog.imageAlt}</p>
+                    <div className="space-y-1">
+                      <p className="text-sm text-muted-foreground">Alt: {viewDialog.blog.imageAlt || 'No alt text'}</p>
                       <a 
                         href={viewDialog.blog.image} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-sm text-blue-600 flex items-center"
+                        className="text-sm text-primary hover:underline inline-flex items-center"
                       >
-                        View Full Image <ExternalLink className="h-3 w-3 ml-1" />
+                        View full image <ExternalLink className="h-3 w-3 ml-1" />
                       </a>
                     </div>
                   </div>
                 </div>
               )}
+              
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <Label className="text-muted-foreground">Views</Label>
                   <p className="font-medium">{viewDialog.blog.viewCount || 0}</p>
                 </div>
+                {viewDialog.blog.referenceLink && (
+                  <div>
+                    <Label className="text-muted-foreground">Reference Link</Label>
+                    <a 
+                      href={viewDialog.blog.referenceLink} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline inline-flex items-center break-all"
+                    >
+                      {viewDialog.blog.referenceLink} <ExternalLink className="h-3 w-3 ml-1 shrink-0" />
+                    </a>
+                  </div>
+                )}
               </div>
+              
               <div>
                 <Label className="text-muted-foreground">Meta Title</Label>
-                <p className="font-medium">{viewDialog.blog.metaTitle || 'N/A'}</p>
+                <p className="font-medium">{viewDialog.blog.metaTitle || 'Not specified'}</p>
               </div>
+              
               <div>
                 <Label className="text-muted-foreground">Meta Description</Label>
-                <p className="font-medium">{viewDialog.blog.metaDescription || 'N/A'}</p>
+                <p className="font-medium">{viewDialog.blog.metaDescription || 'Not specified'}</p>
               </div>
+              
               <div>
                 <Label className="text-muted-foreground">Meta Keywords</Label>
-                <p className="font-medium">{viewDialog.blog.metaKeywords || 'N/A'}</p>
+                <p className="font-medium">{viewDialog.blog.metaKeywords || 'Not specified'}</p>
               </div>
-              {viewDialog.blog.referenceLink && (
-                <div>
-                  <Label className="text-muted-foreground">Reference Link</Label>
-                  <a 
-                    href={viewDialog.blog.referenceLink} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-blue-600 flex items-center"
-                  >
-                    {viewDialog.blog.referenceLink} <ExternalLink className="h-3 w-3 ml-1" />
-                  </a>
-                </div>
-              )}
+              
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <Label className="text-muted-foreground">Created At</Label>
                   <p className="font-medium">{formatDate(viewDialog.blog.createdAt)}</p>
                 </div>
                 <div>
-                  <Label className="text-muted-foreground">Updated At</Label>
+                  <Label className="text-muted-foreground">Last Updated</Label>
                   <p className="font-medium">{formatDate(viewDialog.blog.updatedAt)}</p>
                 </div>
               </div>
             </div>
           )}
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setViewDialog({ open: false, blog: null })}>
               Close
             </Button>

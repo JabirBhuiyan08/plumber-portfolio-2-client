@@ -209,37 +209,7 @@ export default function BusinessPage() {
         </div>
       </section>
 
-      {/* Company Timeline */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
-              Our <span className="text-amber-500">Journey</span>
-            </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              Key milestones in our company's history
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {milestones.map((milestone, index) => (
-              <Card key={index} className="group hover:shadow-xl transition-all duration-300 border border-gray-100">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="p-3 bg-gradient-to-br from-amber-400 to-amber-500 rounded-xl">
-                      <milestone.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <div className="text-2xl font-bold text-amber-500">{milestone.year}</div>
-                      <h3 className="font-semibold text-gray-800">{milestone.title}</h3>
-                    </div>
-                  </div>
-                  <p className="text-gray-600">{milestone.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* Certifications & Awards */}
       <section className="py-20 bg-white">
